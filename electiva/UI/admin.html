@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmasync - Admin</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="cliente.html">Cliente</a>
+        <button class="active">Admin</button>
+    </nav>
+    <br><br>
+
+    <div class="chat-section">
+        <h3>Agente Admin</h3>
+        <div class="chat-input">
+            <input type="text" placeholder="Escribe tu mensaje...">
+            <button>▶</button>
+        </div>
+    </div>
+    <div class="admin-container">
+        <h2>Inventario Crítico</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Stock actual</th>
+                    <th>Proveedor</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody id="inventario-tbody">
+                <!-- Rows will be inserted here by JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Data
+        const inventario = [
+            { nombre: 'Vitamina C 1g', stock: 3, proveedor: 'Proveedor B' },
+            { nombre: 'Amoxicilina 500mg', stock: 5, proveedor: 'Proveedor A' }
+        ];
+
+        // Populate inventory
+        const inventarioTbody = document.getElementById('inventario-tbody');
+        inventario.forEach(p => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${p.nombre}</td>
+                <td>${p.stock}</td>
+                <td>${p.proveedor}</td>
+                <td><button onclick="reordenar('${p.nombre}')">Reordenar</button></td>
+            `;
+            inventarioTbody.appendChild(tr);
+        });
+
+        // Function
+        function reordenar(nombre) {
+            alert('Se ha solicitado reordenar: ' + nombre);
+        }
+    </script>
+</body>
+</html>

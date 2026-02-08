@@ -1,0 +1,1 @@
+-- Este script es más para documentación, los estados se manejan en la aplicación

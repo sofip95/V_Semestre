@@ -1,0 +1,356 @@
+{
+  "collection_name": "Tienda Online API - CRUD Básico",
+  "base_url": "{{base_url}}",
+  
+  "test_scenarios": {
+    
+    "SELLERS_ENDPOINTS": {
+      
+      "1_CREATE_SELLER_SUCCESS": {
+        "method": "POST",
+        "url": "{{base_url}}/sellers",
+        "description": "Crear vendedor exitosamente - Response 201",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "name": "María González Tech",
+          "email": "maria.gonzalez@techstore.com",
+          "phone": "+57-300-1234567",
+          "address": "Carrera 15 #23-45, Bogotá, Colombia"
+        },
+        "expected_response": 201,
+        "tests": [
+          "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+          "pm.test('Response has id', () => pm.expect(pm.response.json().id).to.be.a('number'));",
+          "pm.test('Email matches', () => pm.expect(pm.response.json().email).to.eql('maria.gonzalez@techstore.com'));",
+          "pm.environment.set('seller_id', pm.response.json().id);"
+        ]
+      },
+      
+      "2_CREATE_SELLER_DUPLICATE_EMAIL": {
+        "method": "POST",
+        "url": "{{base_url}}/sellers",
+        "description": "Crear vendedor con email duplicado - Response 400",
+        "body": {
+          "name": "Otro Vendedor",
+          "email": "maria.gonzalez@techstore.com",
+          "phone": "+57-300-9876543",
+          "address": "Otra dirección"
+        },
+        "expected_response": 400,
+        "tests": [
+          "pm.test('Status code is 400', () => pm.response.to.have.status(400));"
+        ]
+      },
+      
+      "3_CREATE_SELLER_INVALID_DATA": {
+        "method": "POST",
+        "url": "{{base_url}}/sellers",
+        "description": "Crear vendedor con datos inválidos - Response 400",
+        "body": {
+          "name": "",
+          "email": "email-invalido",
+          "phone": "+57-300-1111111"
+        },
+        "expected_response": 400,
+        "tests": [
+          "pm.test('Status code is 400', () => pm.response.to.have.status(400));"
+        ]
+      },
+      
+      "4_GET_SELLER_BY_ID_SUCCESS": {
+        "method": "GET",
+        "url": "{{base_url}}/sellers/{{seller_id}}",
+        "description": "Obtener vendedor por ID existente - Response 200",
+        "expected_response": 200,
+        "tests": [
+          "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+          "pm.test('Response has seller data', () => {",
+          "  const seller = pm.response.json();",
+          "  pm.expect(seller.id).to.be.a('number');",
+          "  pm.expect(seller.name).to.be.a('string');",
+          "  pm.expect(seller.email).to.be.a('string');",
+          "});"
+        ]
+      },
+      
+      "5_GET_SELLER_BY_ID_NOT_FOUND": {
+        "method": "GET",
+        "url": "{{base_url}}/sellers/99999",
+        "description": "Obtener vendedor por ID inexistente - Response 404",
+        "expected_response": 404,
+        "tests": [
+          "pm.test('Status code is 404', () => pm.response.to.have.status(404));"
+        ]
+      },
+      
+      "6_GET_ALL_SELLERS_SUCCESS": {
+        "method": "GET",
+        "url": "{{base_url}}/sellers",
+        "description": "Obtener todos los vendedores - Response 200",
+        "expected_response": 200,
+        "tests": [
+          "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+          "pm.test('Response is array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+          "pm.test('Array has at least one seller', () => pm.expect(pm.response.json().length).to.be.at.least(1));"
+        ]
+      },
+      
+      "7_UPDATE_SELLER_SUCCESS": {
+        "method": "PUT",
+        "url": "{{base_url}}/sellers/{{seller_id}}",
+        "description": "Actualizar vendedor exitosamente - Response 200",
+        "body": {
+          "name": "María González Tech Store",
+          "phone": "+57-300-9999999"
+        },
+        "expected_response": 200,
+        "tests": [
+          "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+          "pm.test('Name was updated', () => pm.expect(pm.response.json().name).to.eql('María González Tech Store'));",
+          "pm.test('Phone was updated', () => pm.expect(pm.response.json().phone).to.eql('+57-300-9999999'));",
+          "pm.test('Email unchanged', () => pm.expect(pm.response.json().email).to.eql('maria.gonzalez@techstore.com'));"
+        ]
+      },
+      
+      "8_UPDATE_SELLER_NOT_FOUND": {
+        "method": "PUT",
+        "url": "{{base_url}}/sellers/99999",
+        "description": "Actualizar vendedor inexistente - Response 404",
+        "body": {
+          "name": "Nombre actualizado"
+        },
+        "expected_response": 404,
+        "tests": [
+          "pm.test('Status code is 404', () => pm.response.to.have.status(404));"
+        ]
+      },
+      
+      "9_UPDATE_SELLER_INVALID_DATA": {
+        "method": "PUT",
+        "url": "{{base_url}}/sellers/{{seller_id}}",
+        "description": "Actualizar vendedor con datos inválidos - Response 400",
+        "body": {
+          "name": ""
+        },
+        "expected_response": 400,
+        "tests": [
+          "pm.test('Status code is 400', () => pm.response.to.have.status(400));"
+        ]
+      }
+    },
+    
+    "PRODUCTS_ENDPOINTS": {
+      
+      "10_CREATE_PRODUCT_SUCCESS": {
+        "method": "POST",
+        "url": "{{base_url}}/products",
+        "description": "Crear producto exitosamente - Response 201",
+        "body": {
+          "name": "Laptop ASUS VivoBook 15",
+          "description": "Laptop con procesador Intel Core i5, 8GB RAM, 256GB SSD",
+          "price": 2150000.00,
+          "stock": 15,
+          "sellerId": "{{seller_id}}"
+        },
+        "expected_response": 201,
+        "tests": [
+          "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+          "pm.test('Response has id', () => pm.expect(pm.response.json().id).to.be.a('number'));",
+          "pm.test('Name matches', () => pm.expect(pm.response.json().name).to.eql('Laptop ASUS VivoBook 15'));",
+          "pm.test('Price matches', () => pm.expect(pm.response.json().price).to.eql(2150000.00));",
+          "pm.environment.set('product_id', pm.response.json().id);"
+        ]
+      },
+      
+      "11_CREATE_PRODUCT_INVALID_SELLER": {
+        "method": "POST",
+        "url": "{{base_url}}/products",
+        "description": "Crear producto con vendedor inexistente - Response 400",
+        "body": {
+          "name": "Producto Test",
+          "description": "Descripción test",
+          "price": 100000.00,
+          "stock": 10,
+          "sellerId": 99999
+        },
+        "expected_response": 400,
+        "tests": [
+          "pm.test('Status code is 400', () => pm.response.to.have.status(400));"
+        ]
+      },
+      
+      "12_CREATE_PRODUCT_INVALID_DATA": {
+        "method": "POST",
+        "url": "{{base_url}}/products",
+        "description": "Crear producto con datos inválidos - Response 400",
+        "body": {
+          "name": "",
+          "price": -1000,
+          "stock": -5,
+          "sellerId": "{{seller_id}}"
+        },
+        "expected_response": 400,
+        "tests": [
+          "pm.test('Status code is 400', () => pm.response.to.have.status(400));"
+        ]
+      },
+      
+      "13_GET_PRODUCT_BY_ID_SUCCESS": {
+        "method": "GET",
+        "url": "{{base_url}}/products/{{product_id}}",
+        "description": "Obtener producto por ID existente - Response 200",
+        "expected_response": 200,
+        "tests": [
+          "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+          "pm.test('Response has product data', () => {",
+          "  const product = pm.response.json();",
+          "  pm.expect(product.id).to.be.a('number');",
+          "  pm.expect(product.name).to.be.a('string');",
+          "  pm.expect(product.price).to.be.a('number');",
+          "  pm.expect(product.sellerId).to.be.a('number');",
+          "});"
+        ]
+      },
+      
+      "14_GET_PRODUCT_BY_ID_NOT_FOUND": {
+        "method": "GET",
+        "url": "{{base_url}}/products/99999",
+        "description": "Obtener producto por ID inexistente - Response 404",
+        "expected_response": 404,
+        "tests": [
+          "pm.test('Status code is 404', () => pm.response.to.have.status(404));"
+        ]
+      },
+      
+      "15_GET_ALL_PRODUCTS_SUCCESS": {
+        "method": "GET",
+        "url": "{{base_url}}/products",
+        "description": "Obtener todos los productos - Response 200",
+        "expected_response": 200,
+        "tests": [
+          "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+          "pm.test('Response is array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+          "pm.test('Array has at least one product', () => pm.expect(pm.response.json().length).to.be.at.least(1));"
+        ]
+      },
+      
+      "16_UPDATE_PRODUCT_SUCCESS": {
+        "method": "PUT",
+        "url": "{{base_url}}/products/{{product_id}}",
+        "description": "Actualizar producto exitosamente - Response 200",
+        "body": {
+          "name": "Laptop ASUS VivoBook 15 Pro",
+          "price": 2500000.00,
+          "stock": 20
+        },
+        "expected_response": 200,
+        "tests": [
+          "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+          "pm.test('Name was updated', () => pm.expect(pm.response.json().name).to.eql('Laptop ASUS VivoBook 15 Pro'));",
+          "pm.test('Price was updated', () => pm.expect(pm.response.json().price).to.eql(2500000.00));",
+          "pm.test('Stock was updated', () => pm.expect(pm.response.json().stock).to.eql(20));"
+        ]
+      },
+      
+      "17_UPDATE_PRODUCT_NOT_FOUND": {
+        "method": "PUT",
+        "url": "{{base_url}}/products/99999",
+        "description": "Actualizar producto inexistente - Response 404",
+        "body": {
+          "name": "Producto actualizado"
+        },
+        "expected_response": 404,
+        "tests": [
+          "pm.test('Status code is 404', () => pm.response.to.have.status(404));"
+        ]
+      },
+      
+      "18_UPDATE_PRODUCT_INVALID_DATA": {
+        "method": "PUT",
+        "url": "{{base_url}}/products/{{product_id}}",
+        "description": "Actualizar producto con datos inválidos - Response 400",
+        "body": {
+          "price": -5000,
+          "stock": -10
+        },
+        "expected_response": 400,
+        "tests": [
+          "pm.test('Status code is 400', () => pm.response.to.have.status(400));"
+        ]
+      },
+      
+      "19_DELETE_PRODUCT_SUCCESS": {
+        "method": "DELETE",
+        "url": "{{base_url}}/products/{{product_id}}",
+        "description": "Eliminar producto exitosamente - Response 204",
+        "expected_response": 204,
+        "tests": [
+          "pm.test('Status code is 204', () => pm.response.to.have.status(204));"
+        ]
+      },
+      
+      "20_DELETE_PRODUCT_NOT_FOUND": {
+        "method": "DELETE",
+        "url": "{{base_url}}/products/{{product_id}}",
+        "description": "Eliminar producto ya eliminado - Response 404",
+        "expected_response": 404,
+        "tests": [
+          "pm.test('Status code is 404', () => pm.response.to.have.status(404));"
+        ]
+      },
+      
+      "21_DELETE_SELLER_WITH_PRODUCTS": {
+        "method": "POST",
+        "url": "{{base_url}}/products",
+        "description": "Crear nuevo producto para probar integridad referencial",
+        "body": {
+          "name": "Producto para prueba de integridad",
+          "description": "Este producto impide eliminar el vendedor",
+          "price": 50000.00,
+          "stock": 1,
+          "sellerId": "{{seller_id}}"
+        },
+        "expected_response": 201,
+        "tests": [
+          "pm.test('Status code is 201', () => pm.response.to.have.status(201));"
+        ]
+      },
+      
+      "22_DELETE_SELLER_CONFLICT": {
+        "method": "DELETE",
+        "url": "{{base_url}}/sellers/{{seller_id}}",
+        "description": "Intentar eliminar vendedor con productos - Response 409",
+        "expected_response": 409,
+        "tests": [
+          "pm.test('Status code is 409', () => pm.response.to.have.status(409));"
+        ]
+      },
+      
+      "23_DELETE_SELLER_SUCCESS": {
+        "method": "DELETE",
+        "url": "{{base_url}}/sellers/{{seller_id}}",
+        "description": "Eliminar vendedor sin productos - Response 204 (después de limpiar productos)",
+        "pre_request_script": [
+          "// Primero eliminar todos los productos del vendedor",
+          "// Este script se debe ejecutar manualmente o crear un endpoint helper"
+        ],
+        "expected_response": 204,
+        "tests": [
+          "pm.test('Status code is 204', () => pm.response.to.have.status(204));"
+        ]
+      },
+      
+      "24_DELETE_SELLER_NOT_FOUND": {
+        "method": "DELETE",
+        "url": "{{base_url}}/sellers/{{seller_id}}",
+        "description": "Eliminar vendedor ya eliminado - Response 404",
+        "expected_response": 404,
+        "tests": [
+          "pm.test('Status code is 404', () => pm.response.to.have.status(404));"
+        ]
+      }
+    }
+  }
+}

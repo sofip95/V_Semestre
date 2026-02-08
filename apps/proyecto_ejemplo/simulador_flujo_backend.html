@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flujo de Datos - Spring Boot Arquitectura por Capas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .architecture-container {
+            padding: 40px;
+            position: relative;
+            background: #f8f9fa;
+        }
+
+        .layer {
+            background: white;
+            border-radius: 10px;
+            margin: 20px 0;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .layer.frontend {
+            border-left-color: #FF6B6B;
+            background: linear-gradient(to right, #fff 0%, #ffe6e6 100%);
+        }
+
+        .layer.web {
+            border-left-color: #4ECDC4;
+            background: linear-gradient(to right, #fff 0%, #e6fffe 100%);
+        }
+
+        .layer.domain {
+            border-left-color: #45B7D1;
+            background: linear-gradient(to right, #fff 0%, #e6f7ff 100%);
+        }
+
+        .layer.persistence {
+            border-left-color: #96CEB4;
+            background: linear-gradient(to right, #fff 0%, #f0fdf4 100%);
+        }
+
+        .layer.database {
+            border-left-color: #FECA57;
+            background: linear-gradient(to right, #fff 0%, #fffbeb 100%);
+        }
+
+        .layer-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .layer-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .frontend .layer-icon { background: #FF6B6B; }
+        .web .layer-icon { background: #4ECDC4; }
+        .domain .layer-icon { background: #45B7D1; }
+        .persistence .layer-icon { background: #96CEB4; }
+        .database .layer-icon { background: #FECA57; }
+
+        .components {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .component {
+            background: rgba(255,255,255,0.7);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .component:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .component-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .component-desc {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .data-flow {
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            opacity: 0;
+        }
+
+        .data-packet {
+            width: 20px;
+            height: 20px;
+            background: #FF6B6B;
+            border-radius: 50%;
+            position: absolute;
+            opacity: 0;
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+        }
+
+        .arrow {
+            position: absolute;
+            right: 50px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid #ddd;
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            opacity: 0.3;
+        }
+
+        .controls {
+            padding: 30px;
+            text-align: center;
+            background: white;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .step-info {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 300px;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .step-info.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .layer.active {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-left-width: 8px;
+        }
+
+        .component.active {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        @keyframes dataFlow {
+            0% {
+                opacity: 1;
+                transform: translateY(-50px);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+        }
+
+        .data-packet.animate {
+            animation: dataFlow 1.5s ease-in-out;
+        }
+
+        .process-description {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .code-snippet {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Arquitectura Spring Boot por Capas</h1>
+            <p>Visualización del flujo de datos desde Angular hasta la Base de Datos</p>
+        </div>
+
+        <div class="architecture-container">
+            <!-- Frontend Layer -->
+            <div class="layer frontend" id="frontend-layer">
+                <div class="layer-title">
+                    <div class="layer-icon">🌐</div>
+                    Frontend - Angular
+                </div>
+                <div class="components">
+                    <div class="component" id="angular-component">
+                        <div class="component-name">Angular Component</div>
+                        <div class="component-desc">Interfaz de usuario que inicia la petición</div>
+                    </div>
+                    <div class="component" id="angular-service">
+                        <div class="component-name">Angular Service</div>
+                        <div class="component-desc">Maneja las peticiones HTTP al backend</div>
+                    </div>
+                </div>
+                <div class="arrow"></div>
+                <div class="data-flow">
+                    <div class="data-packet" id="packet-1"></div>
+                </div>
+            </div>
+
+            <!-- Web Layer -->
+            <div class="layer web" id="web-layer">
+                <div class="layer-title">
+                    <div class="layer-icon">🎯</div>
+                    Web Layer - Controllers
+                </div>
+                <div class="components">
+                    <div class="component" id="product-controller">
+                        <div class="component-name">ProductController</div>
+                        <div class="component-desc">@RestController que recibe peticiones HTTP</div>
+                    </div>
+                    <div class="component" id="seller-controller">
+                        <div class="component-name">SellerController</div>
+                        <div class="component-desc">Maneja endpoints relacionados con vendedores</div>
+                    </div>
+                </div>
+                <div class="arrow"></div>
+                <div class="data-flow">
+                    <div class="data-packet" id="packet-2"></div>
+                </div>
+            </div>
+
+            <!-- Domain Layer -->
+            <div class="layer domain" id="domain-layer">
+                <div class="layer-title">
+                    <div class="layer-icon">🧠</div>
+                    Domain Layer - Lógica de Negocio
+                </div>
+                <div class="components">
+                    <div class="component" id="product-service">
+                        <div class="component-name">ProductService</div>
+                        <div class="component-desc">Interface que define la lógica de negocio</div>
+                    </div>
+                    <div class="component" id="product-service-impl">
+                        <div class="component-name">ProductServiceImpl</div>
+                        <div class="component-desc">Implementación de la lógica de negocio</div>
+                    </div>
+                    <div class="component" id="product-dto">
+                        <div class="component-name">ProductDTO</div>
+                        <div class="component-desc">Objeto de transferencia de datos</div>
+                    </div>
+                </div>
+                <div class="arrow"></div>
+                <div class="data-flow">
+                    <div class="data-packet" id="packet-3"></div>
+                </div>
+            </div>
+
+            <!-- Persistence Layer -->
+            <div class="layer persistence" id="persistence-layer">
+                <div class="layer-title">
+                    <div class="layer-icon">💾</div>
+                    Persistence Layer - Acceso a Datos
+                </div>
+                <div class="components">
+                    <div class="component" id="product-dao">
+                        <div class="component-name">ProductDAO</div>
+                        <div class="component-desc">Lógica de acceso a datos personalizada</div>
+                    </div>
+                    <div class="component" id="product-repository">
+                        <div class="component-name">ProductRepository</div>
+                        <div class="component-desc">Repositorio Spring Data JPA</div>
+                    </div>
+                    <div class="component" id="product-entity">
+                        <div class="component-name">ProductEntity</div>
+                        <div class="component-desc">Entidad JPA mapeada a tabla</div>
+                    </div>
+                    <div class="component" id="product-mapper">
+                        <div class="component-name">ProductMapper</div>
+                        <div class="component-desc">Convierte entre Entity y DTO</div>
+                    </div>
+                </div>
+                <div class="arrow"></div>
+                <div class="data-flow">
+                    <div class="data-packet" id="packet-4"></div>
+                </div>
+            </div>
+
+            <!-- Database Layer -->
+            <div class="layer database" id="database-layer">
+                <div class="layer-title">
+                    <div class="layer-icon">🗄️</div>
+                    Base de Datos
+                </div>
+                <div class="components">
+                    <div class="component" id="database">
+                        <div class="component-name">MySQL/PostgreSQL</div>
+                        <div class="component-desc">Almacenamiento persistente de datos</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="startAnimation()">▶️ Iniciar Flujo</button>
+            <button class="btn" onclick="resetAnimation()">🔄 Reiniciar</button>
+            <button class="btn" onclick="showReturnFlow()">⬅️ Flujo de Retorno</button>
+        </div>
+    </div>
+
+    <div class="step-info" id="step-info">
+        <div class="step-number" id="step-number">1</div>
+        <div class="step-title" id="step-title"></div>
+        <div class="step-description" id="step-description"></div>
+        <div class="code-snippet" id="code-snippet" style="display: none;"></div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        let isAnimating = false;
+
+        const steps = [
+            {
+                title: "Petición desde Angular",
+                description: "El usuario interactúa con la interfaz. Angular Service envía petición HTTP al backend Spring Boot.",
+                layer: "frontend-layer",
+                component: "angular-service",
+                code: `// Angular Service
+this.http.get<Product[]>('/api/products')
+  .subscribe(products => {
+    console.log(products);
+  });`
+            },
+            {
+                title: "Controller recibe petición",
+                description: "El @RestController recibe la petición HTTP y valida los parámetros de entrada.",
+                layer: "web-layer",
+                component: "product-controller",
+                code: `@RestController
+@RequestMapping("/api/products")
+public class ProductController {
+
+    @GetMapping
+    public ResponseEntity<List<ProductDTO>>
+           getAllProducts() {
+        return service.getAllProducts();
+    }
+}`
+            },
+            {
+                title: "Service procesa lógica",
+                description: "El Service implementa la lógica de negocio y coordina las operaciones necesarias.",
+                layer: "domain-layer",
+                component: "product-service-impl",
+                code: `@Service
+public class ProductServiceImpl implements ProductService {
+
+    @Override
+    public List<ProductDTO> getAllProducts() {
+        List<ProductEntity> entities = dao.findAll();
+        return mapper.toDTO(entities);
+    }
+}`
+            },
+            {
+                title: "DAO accede a datos",
+                description: "El DAO utiliza el Repository para acceder a la base de datos y obtener las entidades.",
+                layer: "persistence-layer",
+                component: "product-dao",
+                code: `@Component
+public class ProductDAO {
+
+    @Autowired
+    private ProductRepository repository;
+
+    public List<ProductEntity> findAll() {
+        return repository.findAll();
+    }
+}`
+            },
+            {
+                title: "Consulta a Base de Datos",
+                description: "Spring Data JPA ejecuta la consulta SQL en la base de datos y retorna los resultados.",
+                layer: "database-layer",
+                component: "database",
+                code: `-- SQL Generado por JPA
+SELECT p.id, p.name, p.price, p.seller_id
+FROM products p
+WHERE p.active = true;`
+            }
+        ];
+
+        const returnSteps = [
+            {
+                title: "Datos desde BD",
+                description: "La base de datos retorna los registros solicitados como ResultSet.",
+                layer: "database-layer",
+                component: "database"
+            },
+            {
+                title: "Mapper convierte datos",
+                description: "El Mapper convierte las entidades JPA a DTOs para transferir a capas superiores.",
+                layer: "persistence-layer",
+                component: "product-mapper",
+                code: `@Component
+public class ProductMapper {
+
+    public List<ProductDTO> toDTO(List<ProductEntity> entities) {
+        return entities.stream()
+                .map(this::entityToDTO)
+                .collect(Collectors.toList());
+    }
+}`
+            },
+            {
+                title: "Service retorna DTOs",
+                description: "El Service recibe los DTOs y puede aplicar reglas de negocio adicionales antes de retornar.",
+                layer: "domain-layer",
+                component: "product-service-impl"
+            },
+            {
+                title: "Controller envía respuesta",
+                description: "El Controller recibe los DTOs y los serializa como JSON en la respuesta HTTP.",
+                layer: "web-layer",
+                component: "product-controller"
+            },
+            {
+                title: "Angular recibe datos",
+                description: "Angular recibe la respuesta JSON y actualiza la interfaz de usuario.",
+                layer: "frontend-layer",
+                component: "angular-component",
+                code: `// Angular Component
+ngOnInit() {
+    this.productService.getProducts()
+        .subscribe(products => {
+            this.products = products;
+            this.updateUI();
+        });
+}`
+            }
+        ];
+
+        function resetAnimation() {
+            isAnimating = false;
+            currentStep = 0;
+
+            // Reset all visual states
+            document.querySelectorAll('.layer').forEach(layer => {
+                layer.classList.remove('active');
+            });
+
+            document.querySelectorAll('.component').forEach(component => {
+                component.classList.remove('active');
+            });
+
+            document.getElementById('step-info').classList.remove('show');
+        }
+
+        function showStep(stepIndex, stepsArray) {
+            if (stepIndex >= stepsArray.length) {
+                setTimeout(() => {
+                    document.getElementById('step-info').classList.remove('show');
+                    resetAnimation();
+                }, 2000);
+                return;
+            }
+
+            const step = stepsArray[stepIndex];
+
+            // Reset previous states
+            document.querySelectorAll('.layer').forEach(layer => {
+                layer.classList.remove('active');
+            });
+
+            document.querySelectorAll('.component').forEach(component => {
+                component.classList.remove('active');
+            });
+
+            // Activate current layer and component
+            document.getElementById(step.layer).classList.add('active');
+            if (step.component) {
+                document.getElementById(step.component).classList.add('active');
+            }
+
+            // Update step info
+            document.getElementById('step-number').textContent = stepIndex + 1;
+            document.getElementById('step-title').textContent = step.title;
+            document.getElementById('step-description').textContent = step.description;
+
+            const codeSnippet = document.getElementById('code-snippet');
+            if (step.code) {
+                codeSnippet.textContent = step.code;
+                codeSnippet.style.display = 'block';
+            } else {
+                codeSnippet.style.display = 'none';
+            }
+
+            document.getElementById('step-info').classList.add('show');
+
+            // Animate data packet
+            const packetId = `packet-${Math.min(stepIndex + 1, 4)}`;
+            const packet = document.getElementById(packetId);
+            if (packet) {
+                packet.classList.remove('animate');
+                setTimeout(() => {
+                    packet.classList.add('animate');
+                }, 100);
+            }
+        }
+
+        function startAnimation() {
+            if (isAnimating) return;
+            isAnimating = true;
+            currentStep = 0;
+
+            function nextStep() {
+                if (currentStep < steps.length && isAnimating) {
+                    showStep(currentStep, steps);
+                    currentStep++;
+                    setTimeout(nextStep, 3000);
+                } else {
+                    isAnimating = false;
+                }
+            }
+
+            nextStep();
+        }
+
+        function showCompleteFlow() {
+            if (isAnimating) return;
+            isAnimating = true;
+            currentStep = 0;
+
+            function nextCompleteStep() {
+                if (currentStep < completeFlowSteps.length && isAnimating) {
+                    const step = completeFlowSteps[currentStep];
+                    showStep(currentStep, completeFlowSteps);
+                    currentStep++;
+
+                    // Pause longer at transition step
+                    const delay = step.isTransition ? 2000 : 3500;
+                    setTimeout(nextCompleteStep, delay);
+                } else {
+                    isAnimating = false;
+                }
+            }
+
+            nextCompleteStep();
+        }
+
+        function showReturnFlow() {
+            if (isAnimating) return;
+            isAnimating = true;
+            currentStep = 0;
+
+            function nextReturnStep() {
+                if (currentStep < returnSteps.length && isAnimating) {
+                    showStep(currentStep, returnSteps);
+                    currentStep++;
+                    setTimeout(nextReturnStep, 3000);
+                } else {
+                    isAnimating = false;
+                }
+            }
+
+            nextReturnStep();
+        }
+
+        // Add hover effects for components
+        document.querySelectorAll('.component').forEach(component => {
+            component.addEventListener('mouseenter', function() {
+                if (!isAnimating) {
+                    this.style.transform = 'translateY(-3px) scale(1.02)';
+                }
+            });
+
+            component.addEventListener('mouseleave', function() {
+                if (!isAnimating) {
+                    this.style.transform = 'translateY(0) scale(1)';
+                }
+            });
+        });
+
+        // Inicializar display de velocidad
+        updateSpeedDisplay();
+    </script>
+</body>
+</html>

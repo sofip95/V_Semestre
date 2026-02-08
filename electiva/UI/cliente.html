@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmasync - Cliente</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <button class="active">Cliente</button>
+        <a href="admin.html" class="nav-btn">Admin</a>
+    </nav>
+    <br><br>
+
+    <div class="page-container">
+        <div class="sidebar">
+            <h3>Agente Cliente</h3>
+            <div class="chat-input">
+                <textarea placeholder="Lorem ipsum dolor sit amet consectetur adipiscing elit."></textarea>
+            </div>
+            <div class="chat-buttons">
+                <button class="icon-btn">📎</button>
+                <button class="icon-btn">📷</button>
+                <button>▶</button>
+            </div>
+        </div>
+        <div class="main-content">
+            <div class="container">
+                <h2>Analgésicos disponibles</h2>
+                <div class="productos-grid" id="productos-grid">
+                    <!-- Products will be inserted here by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const productos = [
+            { nombre: 'Paracetamol 500mg', precio: 5000, descripcion: 'Alivia dolor y fiebre.' },
+            { nombre: 'Ibuprofeno 400mg', precio: 6500, descripcion: 'Reduce inflamación y dolor.' }
+        ];
+
+        // Populate products
+        const productosGrid = document.getElementById('productos-grid');
+        productos.forEach(item => {
+            const productoDiv = document.createElement('div');
+            productoDiv.className = 'producto';
+            productoDiv.innerHTML = `
+                <div class="producto-image"></div>
+                <h3>${item.nombre}</h3>
+                <p class="precio"><strong>$${item.precio}</strong></p>
+                <p class="descripcion">${item.descripcion}</p>
+                <button onclick="agregarCarrito('${item.nombre}')">Agregar al carrito</button>
+            `;
+            productosGrid.appendChild(productoDiv);
+        });
+
+        // Function
+        function agregarCarrito(nombre) {
+            alert(nombre + ' agregado al carrito!');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+-- Información sobre tipos de suscripción (para referencia)
